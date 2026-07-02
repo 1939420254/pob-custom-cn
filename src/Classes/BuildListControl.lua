@@ -7,13 +7,15 @@ local ipairs = ipairs
 local s_format = string.format
 
 local BuildListClass = newClass("BuildListControl", "ListControl", function(self, anchor, rect, listMode)
-	self.ListControl(anchor, rect, 20, "VERTICAL", false, listMode.list)
+	self.ListControl(anchor, rect, 24, "VERTICAL", false, listMode.list)
 	self.listMode = listMode
-	self.colList = { 
-		{ width = function() return self:GetProperty("width") - 172 end }, 
-		{ },
+	self.colList = {
+		{ label = "Build", width = function() return self:GetProperty("width") - 220 end },
+		{ label = "Character" },
 	}
 	self.showRowSeparators = true
+	self.colLabels = true
+	self.defaultText = "^xAAB4C0No builds found. Create a build or clear the search filter."
 	self.controls.path = new("PathControl", {"BOTTOM",self,"TOP"}, {0, -2, self.width, 24}, main.buildPath, listMode.subPath, function(subPath)
 		listMode.subPath = subPath
 		listMode:BuildList()
@@ -172,9 +174,9 @@ function BuildListClass:GetRowValue(column, index, build)
 	if column == 1 then
 		local label
 		if build.folderName then
-			label = ">> " .. build.folderName
+			label = "^x66D9EF[Folder] ^7" .. build.folderName
 		else
-			label = build.buildName or "?"
+			label = "^7" .. (build.buildName or "?")
 		end
 		if self.cutBuild and self.cutBuild.buildName == build.buildName and self.cutBuild.folderName == build.folderName then
 			return "^xC0B0B0"..label
@@ -183,7 +185,7 @@ function BuildListClass:GetRowValue(column, index, build)
 		end
 	elseif column == 2 then
 		if build.buildName then
-			return s_format("%sLevel %d %s", 
+			return s_format("%sLevel %d  %s",
 				build.className and colorCodes[build.className:upper()] or "^7", 
 				build.level or 1, 
 				(build.ascendClassName ~= "None" and build.ascendClassName) or build.className or "?"
